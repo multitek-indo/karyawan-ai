@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2 inventory hotfix
+- Disable systemd pager and truncation for unattended/read-only inventory; previous operator output stopped at interactive pager before source discovery. No runtime change.
+
+
 ## v0.2 target acceptance record
 - Baseline e74f20c passed 25/25 and real campaign HTTP smoke on target; recorded evidence and read-only TosBot inventory script. Integration still pending.
 

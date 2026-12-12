@@ -2,11 +2,14 @@
 # Read-only inventory. Do not print environment values, command arguments or logs.
 set -Eeuo pipefail
 export LC_ALL=C
+export SYSTEMD_PAGER=cat
+export SYSTEMD_COLORS=0
+export SYSTEMD_URLIFY=0
 UNIT=tosbot-ai.service
 echo "=== TOSBOT UNIT / HEALTH ==="
-systemctl is-active "$UNIT"
-systemctl show "$UNIT" -p User -p Group -p WorkingDirectory -p FragmentPath -p MainPID -p DropInPaths
-PID=$(systemctl show "$UNIT" -p MainPID --value)
+systemctl --no-pager is-active "$UNIT"
+systemctl --no-pager --full show "$UNIT" -p User -p Group -p WorkingDirectory -p FragmentPath -p MainPID -p DropInPaths
+PID=$(systemctl --no-pager --full show "$UNIT" -p MainPID --value)
 [[ "$PID" =~ ^[1-9][0-9]*$ ]]
 echo "=== RUNNING EXECUTABLE / CWD ==="
 readlink -f "/proc/$PID/exe"
@@ -52,7 +55,7 @@ fi
 echo "=== EXISTING SERVICES ==="
 for svc in tosbot-ai.service tosbot-dashboard.service multitek-mechanic-hub.service multitek-mechanic-admin.service; do
     printf '%s: ' "$svc"
-    systemctl is-active "$svc"
+    systemctl --no-pager is-active "$svc"
 done
 free -h
 df -h /
