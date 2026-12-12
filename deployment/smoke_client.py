@@ -49,13 +49,25 @@ def main():
     print("AUTHENTICATION: PASS",flush=True)
     asset=request("/assets",manager,(data/"sample.png").read_bytes(),"image/png")
     print("ASSET UPLOAD: PASS",flush=True)
-    for kind,brief in [("marketing","Promosi servis PCB industri"),("poster","Servis PCB mesin jahit"),("video","Video promosi Multitek")]:
-        payload={"kind":kind,"brief":brief,"key":"smoke-"+kind}
-        if kind!="marketing":
-            payload["asset"]=asset["id"]
-        job=request("/jobs",manager,payload)
+    again=request("/assets",manager,(data/"sample.png").read_bytes(),"image/png")
+    assert again["id"]==asset["id"]
+    print("ASSET DEDUP: PASS",flush=True)
+    payload={"brief":"Servis PCB industri","key":"smoke-campaign","asset":asset["id"]}
+    campaign=request("/campaigns",manager,payload)
+    jobs=campaign["jobs"]
+    assert len(jobs)==3 and {j["kind"] for j in jobs}=={"marketing","poster","video"}
+    repeated=request("/campaigns",manager,payload)
+    assert [j["id"] for j in jobs]==[j["id"] for j in repeated["jobs"]]
+    try:
+        request("/campaigns",manager,{**payload,"brief":"different"})
+        raise AssertionError("campaign conflict accepted")
+    except urllib.error.HTTPError as e:
+        assert e.code==409
+    assert len(request("/jobs",manager))==3
+    print("ATOMIC CAMPAIGN / IDEMPOTENCY / CONFLICT: PASS",flush=True)
+    for job in jobs:
+        kind=job["kind"]
         jid=job["id"]
-        assert request("/jobs",manager,payload)["id"]==jid
         started=time.monotonic()
         while time.monotonic()-started<210:
             job=request("/jobs/"+jid,manager)

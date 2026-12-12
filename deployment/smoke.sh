@@ -17,9 +17,18 @@ test "$(runuser -u "$U" -- git -C "$SRC" rev-parse HEAD)" = "$REV"
 test -z "$(runuser -u "$U" -- git -C "$SRC" status --porcelain)"
 test -z "$(ss -H -ltn 'sport = :8876')"
 services=(tosbot-ai.service tosbot-dashboard.service multitek-mechanic-hub.service multitek-mechanic-admin.service)
-systemctl is-active "${services[@]}"
+for svc in "${services[@]}"; do systemctl is-active "$svc"; done
 DATA=$(mktemp -d "$STAGE/smoke.XXXXXX")
 chown "$U:$U" "$DATA"
+echo "=== REAL STAGING STORAGE ==="
+df -h "$DATA"
+runuser -u "$U" -- python3 -I - "$DATA" <<'PY'
+import shutil,sys
+free=shutil.disk_usage(sys.argv[1]).free
+print(f"WF_DATA free: {free/1024**3:.2f} GiB")
+if free < 5*1024**3:
+    raise SystemExit("ABORT: actual WF_DATA has less than 5 GiB free")
+PY
 PRIVATE=$(mktemp -d /run/workforce-smoke.XXXXXX)
 ENVFILE="$PRIVATE/workforce.env"
 API="multitek-workforce-api-smoke-$$"
@@ -53,7 +62,7 @@ for unit in "$API" "$WORKER"; do
 done
 cleanup
 trap - EXIT
-systemctl is-active "${services[@]}"
+for svc in "${services[@]}"; do systemctl is-active "$svc"; done
 free -h
 uptime
 systemctl --failed --no-pager

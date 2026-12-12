@@ -21,3 +21,6 @@ Inspect manifest, diff and full TosBot regression in isolated checkout with pack
 
 ## API
 POST /campaigns {brief,key,asset} atomically creates three jobs. Existing /jobs endpoints unchanged. Exact upload dedup is transactional; interrupted upload can leave an orphan file, retention/quotas still pending. No automatic retry of failed jobs. Project key encoded in job idempotency keys; no dedicated project status table yet.
+
+## Target QA correction
+See [initial target failed gate](acceptance/2026-12-13-v0.2-initial.md). Re-run stage (25 tests, no skips) and smoke (real filesystem reserve, duplicate asset, campaign retry/conflict, three outputs, owner review). Do not lower runtime reserve or disable PrivateTmp to make unit tests pass.
