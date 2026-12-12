@@ -24,3 +24,6 @@ POST /campaigns {brief,key,asset} atomically creates three jobs. Existing /jobs 
 
 ## Target QA correction
 See [initial target failed gate](acceptance/2026-12-13-v0.2-initial.md). Re-run stage (25 tests, no skips) and smoke (real filesystem reserve, duplicate asset, campaign retry/conflict, three outputs, owner review). Do not lower runtime reserve or disable PrivateTmp to make unit tests pass.
+
+## Target acceptance and integration inventory
+Application baseline e74f20c passed target 25/25 and live HTTP campaign smoke; see [PASS record](acceptance/2026-12-12-v0.2-pass.md). Next: run deployment/tosbot-inventory.sh (read-only, no credentials or environment values) to locate actual installed bot source and runtime before constructing the isolated candidate. No live patch yet.

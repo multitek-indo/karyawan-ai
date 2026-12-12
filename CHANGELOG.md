@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2 target acceptance record
+- Baseline e74f20c passed 25/25 and real campaign HTTP smoke on target; recorded evidence and read-only TosBot inventory script. Integration still pending.
+
+
 ## v0.2 staging QA fix
 - Target regression at 328d6d6: 23/24 passed; campaign API test received HTTP 507 because test data volume had less than 5 GiB available. Historical target /tmp is tmpfs ~3.6 GiB; exact current test mount not measured.
 - Unit test now simulates sufficient capacity and adds explicit below-reserve rejection test; application storage guard unchanged. Real smoke checks actual WF_DATA capacity and executes campaign, repeat/conflict, upload dedup and output review.
