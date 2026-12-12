@@ -45,3 +45,6 @@ Operator target at 4c74d2a: generator, manifest and independent identity gate PA
 
 ## Installed candidate accepted
 See [operator acceptance record](acceptance/2026-12-13-v0.2-candidate-pass.md). Next step is [permanent owner-only Workforce pilot](PILOT.md), without modifying or restarting TosBot. Actual Telegram activation still pending; use a separately reviewed backup and rollback workflow.
+
+## Permanent Workforce pilot accepted
+Permanent pilot 2d35ce3 passed target regression 39/39 and real HTTP campaign, both services active/enabled. See [evidence](acceptance/2026-12-13-v0.2-pilot-pass.md). Next [Telegram activation and guarded rollback](TELEGRAM-PILOT.md). Actual Telegram still pending.

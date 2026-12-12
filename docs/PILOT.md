@@ -9,3 +9,6 @@ Rollback before Telegram activation:
 Stops and disables only matching reviewed units, preserves code/data/config/account. No automated data deletion. Restore/recovery, upgrades and live adapter rollout require separately reviewed procedures. Never print tokens or upload DB. Existing TosBot source and PID must be unchanged.
 
 The frozen application and dependency tree is readable/executable by the dedicated service user, but not writable. Credentials and data are separate, mode 0600/0700. Installer verifies imports as service user before starting units.
+
+## Target pilot accepted
+See [operator acceptance](acceptance/2026-12-13-v0.2-pilot-pass.md). Do not repeat first-install. Next [Telegram owner-only pilot](TELEGRAM-PILOT.md).

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2 Telegram pilot preparation
+- Permanent Workforce pilot 2d35ce3 passed target 39/39 and real HTTP campaign; both services active/enabled, original TosBot unchanged.
+- Add explicit SHA-bound TosBot activation/rollback script, private manager-only configuration, live service identity checks and manual Telegram smoke runbook. Requires controlled TosBot restart; target execution pending.
+
+
 ## v0.2 permanent pilot preparation
 - Installed TosBot candidate e4dee06 passed all extracted-handler acceptance checks, source and PID unchanged. Record evidence.
 - Add first-install permanent local-only pilot units, installer, stop/disable rollback and runbook. No live TosBot edits or deployment executed. Target stage regression and pilot smoke pending.
