@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2 integration AST hotfix
+- Operator candidate QA stopped before generation because the exact source anchor did not match; installed source SHA matched, no runtime changes.
+- Replace literal matching with strict structural private-owner gate check and AST-diff verification; reject unsupported or ambiguous handlers. Add five negative regression cases. New regression gate 30 tests; target candidate verification pending.
+
+
 ## v0.2 integration candidate QA
 - Operator inventory completed: existing service active, source handler found, no adapter, loopback 8876 free, adequate memory and disk.
 - Add SHA-bound isolated candidate generation and extracted handler compatibility checks with no production import/network/restart. Target execution pending.

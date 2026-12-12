@@ -9,14 +9,78 @@ import shutil
 import sys
 from pathlib import Path
 
-ANCHOR="    if not text:\n        tg.say(chat_id,'Untuk saat ini TosBot menerima pesan teks. Kirim /help untuk contoh.');return\n"
 INSERT="    from .workforce_adapter.telegram_route import route as workforce_route\n    if workforce_route(update,tg,s):\n        return\n"
-AUTH="    if (user_id!=s.owner_id or chat.get('type')!='private' or chat_id!=s.owner_id"
+
+def signature(node):
+    return ast.dump(node,include_attributes=False)
+
+def expression(text):
+    return signature(ast.parse(text,mode="eval").body)
+
+# Require all three independent private-owner rejection predicates, joined
+# by OR. Additional rejection predicates are preserved, never rewritten.
+REQUIRED=(
+    {expression("user_id != s.owner_id"),expression("user.get('id') != s.owner_id")},
+    {expression("chat.get('type') != 'private'")},
+    {expression("chat_id != s.owner_id"),expression("chat.get('id') != s.owner_id")},
+)
+
+def or_terms(node):
+    if isinstance(node,ast.BoolOp) and isinstance(node.op,ast.Or):
+        return [term for child in node.values for term in or_terms(child)]
+    return [node]
+
+def is_owner_gate(node):
+    if not isinstance(node,ast.If) or node.orelse or not node.body:
+        return False
+    if not isinstance(node.body[-1],ast.Return) or node.body[-1].value is not None:
+        return False
+    terms={signature(term) for term in or_terms(node.test)}
+    return all(bool(choices & terms) for choices in REQUIRED)
+
+def describe_structure(func):
+    # Structural diagnostics only: do not print source, arbitrary literals,
+    # names of local variables, function bodies, credentials, or environment.
+    for node in func.body:
+        if isinstance(node,ast.If):
+            terms={signature(term) for term in or_terms(node.test)}
+            matches=[bool(choices & terms) for choices in REQUIRED]
+            reject=bool(node.body and isinstance(node.body[-1],ast.Return))
+            print(f"IF lines={node.lineno}-{node.end_lineno} owner_predicates={matches} final_return={reject} else={bool(node.orelse)}",flush=True)
+        else:
+            print(f"{type(node).__name__} lines={node.lineno}-{node.end_lineno}",flush=True)
+
 def candidate(text):
-    if text.count(ANCHOR)!=1 or text.count(AUTH)!=1 or text.index(AUTH)>text.index(ANCHOR) or "workforce_adapter" in text:
-        raise ValueError("Unsupported TosBot source or already patched; manual review required")
-    out=text.replace(ANCHOR,INSERT+ANCHOR,1)
-    ast.parse(out)
+    tree=ast.parse(text)
+    funcs=[node for node in tree.body if isinstance(node,ast.FunctionDef) and node.name=="process_update"]
+    if len(funcs)!=1 or "workforce_adapter" in text:
+        raise ValueError("Unsupported or already patched handler; no changes")
+    func=funcs[0]
+    args={arg.arg for arg in func.args.posonlyargs+func.args.args+func.args.kwonlyargs}
+    if not {"update","tg","s"} <= args:
+        raise ValueError("Unsupported handler signature; no changes")
+    gates=[node for node in func.body if is_owner_gate(node)]
+    if len(gates)!=1:
+        describe_structure(func)
+        raise ValueError("Expected exactly one top-level private-owner rejection gate; no changes")
+    gate=gates[0]
+    lines=text.splitlines(keepends=True)
+    # Preserve the original text verbatim; do not regenerate upstream code.
+    if gate.col_offset!=4 or not lines[gate.end_lineno-1].endswith("\n"):
+        raise ValueError("Unsupported indentation or line ending; no changes")
+    insertion=gate.end_lineno
+    out="".join(lines[:insertion])+INSERT+"".join(lines[insertion:])
+    patched=ast.parse(out)
+    updated=next(n for n in patched.body if isinstance(n,ast.FunctionDef) and n.name=="process_update")
+    index=func.body.index(gate)+1
+    expected=ast.parse("def _f():\n"+INSERT).body[0].body
+    # Prove the only AST changes are two statements after the verified gate.
+    if [signature(n) for n in updated.body[index:index+2]] != [signature(n) for n in expected]:
+        raise ValueError("Unexpected insertion structure; no changes")
+    del updated.body[index:index+2]
+    if signature(patched)!=signature(tree):
+        raise ValueError("Unexpected source change; no changes")
+    print(f"PRIVATE OWNER AST GATE: PASS (lines {gate.lineno}-{gate.end_lineno})",flush=True)
     return out
 
 def main():

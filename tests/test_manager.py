@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock,patch
 from workforce.store import Store,Conflict,hash_file
 from integrations.telegram_route import route
-from integrations.prepare_tosbot_patch import candidate,ANCHOR,AUTH
+from integrations.prepare_tosbot_patch import candidate
 
 class ManagerTest(unittest.TestCase):
     def setUp(self):
@@ -96,9 +96,37 @@ class TelegramTest(unittest.TestCase):
         self.assertNotIn("modified",self.tg.say.call_args.args[1])
 
     def test_patch_anchor(self):
-        source="def f():\n"+AUTH+":\n        return\n"+ANCHOR
-        # AUTH contains an open parenthesis; use actual closing condition.
-        source="def f():\n"+AUTH+"):\n        return\n"+ANCHOR
-        self.assertIn("workforce_route(update,tg,s)",candidate(source))
+        source="""def process_update(update,tg,s):
+    if (chat_id != s.owner_id or
+        chat.get('type') != 'private' or user_id != s.owner_id
+        or user.get('is_bot')):
+        return
+    if not text:
+        tg.say(chat_id, "Different installed message")
+        return
+"""
+        result=candidate(source)
+        self.assertIn("workforce_route(update,tg,s)",result)
+        self.assertIn('Different installed message',result)
+        self.assertEqual(result.replace("    from .workforce_adapter.telegram_route import route as workforce_route\n    if workforce_route(update,tg,s):\n        return\n",""),source)
+
+    def test_patch_reject_missing_gate(self):
         with self.assertRaises(ValueError):
-            candidate("def f():\n    pass\n")
+            candidate("def process_update(update,tg,s):\n    pass\n")
+
+    def test_patch_reject_incomplete_gate(self):
+        with self.assertRaises(ValueError):
+            candidate("def process_update(update,tg,s):\n    if user_id != s.owner_id:\n        return\n")
+
+    def test_patch_reject_ambiguous_gate(self):
+        gate="    if user_id != s.owner_id or chat.get('type') != 'private' or chat_id != s.owner_id:\n        return\n"
+        with self.assertRaises(ValueError):
+            candidate("def process_update(update,tg,s):\n"+gate+gate)
+
+    def test_patch_reject_non_rejecting_gate(self):
+        with self.assertRaises(ValueError):
+            candidate("def process_update(update,tg,s):\n    if user_id != s.owner_id or chat.get('type') != 'private' or chat_id != s.owner_id:\n        pass\n")
+
+    def test_patch_reject_and_gate(self):
+        with self.assertRaises(ValueError):
+            candidate("def process_update(update,tg,s):\n    if user_id != s.owner_id and chat.get('type') != 'private' and chat_id != s.owner_id:\n        return\n")
