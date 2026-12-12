@@ -1,0 +1,35 @@
+[Unit]
+Description=Multitek Workforce owner-only pilot API
+After=network.target
+
+[Service]
+Type=simple
+User=multitek-workforce
+Group=multitek-workforce
+WorkingDirectory=/opt/multitek-workforce
+EnvironmentFile=/etc/multitek-workforce/workforce.env
+ExecStart=/opt/multitek-workforce/.venv/bin/python -m uvicorn workforce.api:app --host 127.0.0.1 --port 8876 --limit-concurrency 4
+Restart=on-failure
+RestartSec=5
+UMask=0077
+Environment=PYTHONDONTWRITEBYTECODE=1
+StateDirectoryMode=0700
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+StateDirectory=multitek-workforce
+ReadWritePaths=/var/lib/multitek-workforce
+MemoryMax=512M
+CPUQuota=50%
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

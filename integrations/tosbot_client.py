@@ -23,7 +23,7 @@ class WorkforceClient:
         class NoRedirect(urllib.request.HTTPRedirectHandler):
             def redirect_request(self,*args,**kwargs):
                 return None
-        with urllib.request.build_opener(NoRedirect()).open(req,timeout=60) as response:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect()).open(req,timeout=60) as response:
             raw=response.read(limit+1)
             if len(raw)>limit:
                 raise ValueError("response too large")
@@ -42,6 +42,13 @@ class WorkforceClient:
     def submit(self,kind,brief,key,asset=None):
         data=json.dumps({"kind":kind,"brief":brief,"key":key,"asset":asset}).encode()
         return json.loads(self._request("/jobs",data,"application/json",limit=65536))
+
+    def campaign(self,brief,key,asset):
+        data=json.dumps({"brief":brief,"key":key,"asset":asset}).encode()
+        return json.loads(self._request("/campaigns",data,"application/json",limit=262144))
+
+    def jobs(self):
+        return json.loads(self._request("/jobs",limit=4*1024*1024))
 
     def status(self,jid):
         import re

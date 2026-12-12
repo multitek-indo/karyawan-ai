@@ -1,7 +1,7 @@
 name: Workforce staging tests
 on:
   push:
-    branches: [main, "feature/workforce-v0.1"]
+    branches: [main, "feature/workforce-v0.1", "feature/workforce-v0.2"]
   pull_request:
 permissions:
   contents: read
@@ -19,3 +19,20 @@ jobs:
       - run: python -m compileall -q workforce integrations deployment
       - run: for f in deployment/*.sh; do bash -n "$f" || exit; done
       - run: python -m unittest discover -s tests -v
+      - name: Checkout pinned public TosBot upstream for compatibility test
+        uses: actions/checkout@v4
+        with:
+          repository: multitek-indo/tosbot-agent
+          ref: bb60b4c553b371ba5909074ce72ed3beb3178120
+          path: upstream-tosbot-qa
+          persist-credentials: false
+      - name: Check extracted upstream handler (no live imports)
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test "$(git -C upstream-tosbot-qa rev-parse HEAD)" = bb60b4c553b371ba5909074ce72ed3beb3178120
+          original="$PWD/upstream-tosbot-qa/src/tosbot_ai/bot.py"
+          qa=$(mktemp -d)
+          trap 'rm -rf -- "$qa"' EXIT
+          python -m integrations.prepare_tosbot_patch "$original" "$qa/candidate"
+          python -I deployment/check_tosbot_candidate.py "$original" "$qa/candidate"
