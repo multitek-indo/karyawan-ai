@@ -10,3 +10,6 @@ Known limits: not load-tested; no retention/quota enforcement beyond free-space 
 
 ## Versioned server QA
 See [START-HERE](START-HERE.md). The target acceptance record for application baseline and package snapshot is [here](acceptance/2026-12-12-v0.1.md). New deployment scripts require separate target validation; no production release implied.
+
+## Permanent pilot
+See [PILOT.md](PILOT.md). This is a separate local-only owner pilot, not public production readiness. Existing unit examples remain historical; deploy uses deployment/pilot/ versions.

@@ -42,3 +42,6 @@ Operator target at 5fad5ee: original hash, candidate creation, manifest/syntax a
 
 ## Extracted handler standard-library dependency fix
 Operator target at 4c74d2a: generator, manifest and independent identity gate PASS. Differential check failed in **original** handler at line 360: NameError Path. The extracted function did not inherit module-level imports; not evidence of production failure. Explicitly supply pathlib.Path and known upstream business-answer mock, add global-name audit (advisory, not auto-mocking) and regression fixture. CI also checks the actual upstream handler at pinned commit bb60b4c553b371ba5909074ce72ed3beb3178120, without importing or executing upstream runtime. Gate 39 tests; installed-source QA still required since upstream hash differs. No production edits or restart.
+
+## Installed candidate accepted
+See [operator acceptance record](acceptance/2026-12-13-v0.2-candidate-pass.md). Next step is [permanent owner-only Workforce pilot](PILOT.md), without modifying or restarting TosBot. Actual Telegram activation still pending; use a separately reviewed backup and rollback workflow.

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2 permanent pilot preparation
+- Installed TosBot candidate e4dee06 passed all extracted-handler acceptance checks, source and PID unchanged. Record evidence.
+- Add first-install permanent local-only pilot units, installer, stop/disable rollback and runbook. No live TosBot edits or deployment executed. Target stage regression and pilot smoke pending.
+
+
 ## v0.2 extracted handler Path dependency fix
 - Target 4c74d2a identified a missing pathlib.Path in the original extracted handler namespace. Supply explicit dependency; add global audit, regression fixture and pinned upstream handler CI check. 39 regression tests. No production source changes.
 
