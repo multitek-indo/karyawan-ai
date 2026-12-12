@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2 integration candidate QA
+- Operator inventory completed: existing service active, source handler found, no adapter, loopback 8876 free, adequate memory and disk.
+- Add SHA-bound isolated candidate generation and extracted handler compatibility checks with no production import/network/restart. Target execution pending.
+
+
 ## v0.2 inventory hotfix
 - Disable systemd pager and truncation for unattended/read-only inventory; previous operator output stopped at interactive pager before source discovery. No runtime change.
 
