@@ -7,3 +7,5 @@ API 127.0.0.1:8876, manager/owner tokens separate in root-only /etc/multitek-wor
 Rollback before Telegram activation:
     bash deployment/pilot-stop.sh --stop-pilot
 Stops and disables only matching reviewed units, preserves code/data/config/account. No automated data deletion. Restore/recovery, upgrades and live adapter rollout require separately reviewed procedures. Never print tokens or upload DB. Existing TosBot source and PID must be unchanged.
+
+The frozen application and dependency tree is readable/executable by the dedicated service user, but not writable. Credentials and data are separate, mode 0600/0700. Installer verifies imports as service user before starting units.

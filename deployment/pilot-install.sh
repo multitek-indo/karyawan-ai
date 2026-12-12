@@ -80,14 +80,19 @@ install -d -m 0755 "$APP"
 git -C "$ROOT" archive "$REV" workforce integrations requirements-target-20261212.txt | tar --no-same-owner -x -C "$APP"
 printf '%s\n' "$REV" > "$APP/RELEASE_SHA"
 chmod 0644 "$APP/RELEASE_SHA"
+chmod -R a+rX,go-w "$APP"
 # Build with existing unprivileged staging identity; service cannot alter code.
 install -d -m 0755 -o "$BUILD" -g "$BUILD" "$APP/.venv"
 runuser -u "$BUILD" -- python3 -m venv "$APP/.venv"
 runuser -u "$BUILD" -- "$APP/.venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: -r "$APP/requirements-target-20261212.txt"
 runuser -u "$BUILD" -- "$APP/.venv/bin/python" -m pip check
 chown -hR root:root "$APP"
-chmod -R go-w "$APP"
+chmod -R a+rX,go-w "$APP"
 test "$(stat -c %u "$APP/.venv")" = 0
+# Validate service can import dependencies from the frozen venv without write access.
+(cd "$APP"; runuser -u "$U" -- "$APP/.venv/bin/python" -B -c 'import fastapi,uvicorn,PIL; import workforce.api,workforce.worker')
+runuser -u "$U" -- test ! -w "$APP"
+runuser -u "$U" -- test ! -w "$APP/.venv"
 install -d -m 0700 -o "$U" -g "$U" "$DATA"
 install -d -m 0700 "$CONF"
 python3 -I - "$CONF/workforce.env" <<'PY'
@@ -107,7 +112,7 @@ systemd-analyze verify "/etc/systemd/system/$API" "/etc/systemd/system/$WORKER"
 systemctl daemon-reload
 systemctl start "$API" "$WORKER"
 echo "=== REAL PILOT HTTP CAMPAIGN QA ==="
-runuser -u "$U" -- "$APP/.venv/bin/python" -c 'from PIL import Image,ImageDraw; import sys; im=Image.new("RGB",(1280,720),"#14243b"); ImageDraw.Draw(im).text((140,150),"MULTITEK PILOT QA - SYNTHETIC",fill="white"); im.save(sys.argv[1])' "$DATA/sample.png"
+runuser -u "$U" -- "$APP/.venv/bin/python" -B -c 'from PIL import Image,ImageDraw; import sys; im=Image.new("RGB",(1280,720),"#14243b"); ImageDraw.Draw(im).text((140,150),"MULTITEK PILOT QA - SYNTHETIC",fill="white"); im.save(sys.argv[1])' "$DATA/sample.png"
 python3 -I "$ROOT/deployment/smoke_client.py" "$CONF/workforce.env" "$DATA" "$U"
 echo "=== RECHECK EXISTING SERVICES ==="
 health_existing
