@@ -52,7 +52,7 @@ as_stage "$VENV/bin/python" -m pip check
 systemd-run --wait --pipe --collect -p "User=$U" -p "WorkingDirectory=$SRC" -p CPUQuota=200% -p MemoryMax=2G -p Nice=10 -p PrivateTmp=yes -p NoNewPrivileges=yes -p PrivateNetwork=yes "$VENV/bin/python" -c '
 import unittest,sys
 result=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover("tests"))
-ok=result.wasSuccessful() and result.testsRun==38 and not result.skipped
+ok=result.wasSuccessful() and result.testsRun==39 and not result.skipped
 print("ACCEPTANCE:", "PASS" if ok else "FAIL")
 sys.exit(not ok)
 '

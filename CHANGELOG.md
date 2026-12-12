@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2 extracted handler Path dependency fix
+- Target 4c74d2a identified a missing pathlib.Path in the original extracted handler namespace. Supply explicit dependency; add global audit, regression fixture and pinned upstream handler CI check. 39 regression tests. No production source changes.
+
+
 ## v0.2 candidate checker correction
 - Target candidate generation and identity gate PASS; disabled route simulation failed, exact exception not exposed by old harness.
 - Mock upstream brain/briefing dependencies, compare original versus candidate existing routes, reject swallowed handler exceptions and emit bounded structural diagnostic. Add three end-to-end checker fixture tests (38 total). No live modifications.

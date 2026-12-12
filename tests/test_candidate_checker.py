@@ -71,3 +71,13 @@ class CandidateCheckerTest(unittest.TestCase):
         self.assertNotEqual(r.returncode,0)
         self.assertIn("exception=NameError identifier=missing_helper",r.stdout)
         self.assertNotIn("EXTRACTED HANDLER COMPATIBILITY: PASS",r.stdout)
+
+    def test_checker_supplies_pathlib_global(self):
+        # The installed handler's QA failed on a module-level Path reference.
+        src="from pathlib import Path\n"+SOURCE.replace(
+            "_say_finance_aware(tg,chat_id,reply)",
+            "_say_finance_aware(tg,chat_id,reply)\n        if isinstance(doc,Path):\n            tg.file(chat_id,doc)")
+        r=self.run_checker(src)
+        self.assertEqual(r.returncode,0,r.stdout+r.stderr)
+        self.assertIn("HANDLER GLOBAL AUDIT original: none unresolved",r.stdout)
+        self.assertIn("EXTRACTED HANDLER COMPATIBILITY: PASS",r.stdout)

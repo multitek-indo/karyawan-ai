@@ -4,6 +4,8 @@ No live imports, data, Telegram or network. Not a full upstream regression.
 from __future__ import annotations
 import ast
 import copy
+import dis
+import builtins
 import hashlib
 import importlib
 import json
@@ -65,20 +67,28 @@ def main(original,dest):
         setattr(pkg,name,mod)
     adapter=importlib.import_module("qa_tosbot.workforce_adapter.telegram_route")
     engine_type=type("Engine",(),{})
-    group=Mock(); callback=Mock(); say=Mock()
+    group=Mock(); callback=Mock(); say=Mock(); business_answer=Mock()
     schedule=Mock(return_value=False); briefing=Mock(return_value=None)
     scope={"__package__":pkg.__name__,"Engine":engine_type,"log":logging.getLogger("qa"),
            "_process_group":group,"_finance_callback":callback,"_say_finance_aware":say,
-           "is_schedule_control":schedule,"briefing_control":briefing}
+           "is_schedule_control":schedule,"briefing_control":briefing,
+           "Path":Path,"_send_business_answer":business_answer}
     before=handler(original,scope)
     after=handler(dest/"bot.py",scope)
+    # Static advisory only: report unresolved global identifiers before execution.
+    # Do not auto-inject permissive mocks or execute upstream module imports.
+    for label,func in (("original",before),("candidate",after)):
+        missing=sorted({i.argval for i in dis.get_instructions(func)
+                        if i.opname=="LOAD_GLOBAL" and i.argval not in func.__globals__
+                        and not hasattr(builtins,i.argval)})
+        print(f"HANDLER GLOBAL AUDIT {label}: "+(",".join(missing) if missing else "none unresolved"),flush=True)
     owner=types.SimpleNamespace(owner_id=123)
     engine=engine_type()
     engine.db=Mock()
     engine.handle=Mock(return_value=("existing answer",None))
     tg=Mock()
     brain=pkg.brain.dispatch
-    tracked=(engine.handle,brain,tg,say,group,callback,schedule,briefing,pkg.intelligence.route,pkg.nextcloud_search.route)
+    tracked=(engine.handle,brain,tg,say,group,callback,schedule,briefing,business_answer,pkg.intelligence.route,pkg.nextcloud_search.route)
     def reset():
         for obj in tracked:obj.reset_mock()
     def snapshot():
