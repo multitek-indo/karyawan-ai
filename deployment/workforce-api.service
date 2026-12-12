@@ -1,0 +1,25 @@
+[Unit]
+Description=Multitek Workforce staging API
+After=network.target
+
+[Service]
+Type=simple
+User=multitek-workforce
+Group=multitek-workforce
+WorkingDirectory=/opt/multitek-workforce
+EnvironmentFile=/etc/multitek-workforce/workforce.env
+ExecStart=/opt/multitek-workforce/.venv/bin/python -m uvicorn workforce.api:app --host 127.0.0.1 --port 8876 --limit-concurrency 4
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+StateDirectory=multitek-workforce
+ReadWritePaths=/var/lib/multitek-workforce
+MemoryMax=512M
+CPUQuota=50%
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target
