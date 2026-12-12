@@ -9,6 +9,20 @@ Fondasi karyawan AI untuk Multitek Indonesia. TOSBOT adalah AI General Manager; 
 - Browser workstation, official publishing API, Telegram attachment integration, campaign scheduling, multi-agent LLM planning: spesifikasi tahap berikutnya, bukan fitur aktif. Tidak ada auto-post dan tidak ada login otomatis.
 - Unit systemd contoh dengan limit; tidak menjalankan installer pada server produksi.
 
+## Master repository & server acceptance
+
+Seluruh perubahan AI Workforce wajib masuk Git terlebih dahulu. Server hanya menjalankan revision yang telah ditinjau. Tidak menyimpan token, profil login, database bisnis, media customer atau log mentah di Git (repo publik).
+
+Baseline aplikasi `ebf1d9ec53f519b13904da0e870751ae6b981dc2` lulus CI 10/10, regression target 10/10 dan end-to-end target pada 12 Desember 2026. Bukti ringkas: [acceptance](docs/acceptance/2026-12-12-v0.1.md). Penambahan script operasional setelah baseline harus diuji kembali; bukan bukti production readiness.
+
+- [START HERE — runbook server](docs/START-HERE.md)
+- [Kebijakan Git dan release](docs/REPOSITORY-POLICY.md)
+- [Changelog](CHANGELOG.md)
+- `deployment/stage.sh`: bootstrap/reuse staging checkout, venv dan regression.
+- `deployment/smoke.sh`: pengujian API/worker sementara dan synthetic media.
+- `deployment/smoke_client.py`: acceptance HTTP.
+- `requirements-target-20261212.txt`: snapshot versi dependency target yang lulus, bukan lock hash.
+
 ## Staging lokal
 Ubuntu/Python >=3.11; install FFmpeg dan font DejaVu dari paket OS yang sudah ditinjau. Jangan gunakan user root untuk runtime.
 

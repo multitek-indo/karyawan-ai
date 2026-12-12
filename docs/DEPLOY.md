@@ -6,3 +6,7 @@ Use isolated non-root staging, owner-controlled sample media only. Install revie
 Unit examples assume dedicated system user, root-owned /opt/multitek-workforce checkout + venv, private /etc/multitek-workforce/workforce.env (0600 root), WF_DATA=/var/lib/multitek-workforce, systemd StateDirectory; do not copy blind to production. API and worker share user in staging; split privilege domains and isolate networkless media decoder before public/untrusted uploads. No cloudflared route by default.
 Backup: stop both workforce units only; copy complete private WF_DATA including database, assets and outputs; store encrypted offsite with manifest; restore to staging and test. Never copy live SQLite without consistent backup. Restore code by known Git commit; restore matching data snapshot separately if needed. Rollback: stop/disable workforce services; preserve data; revert workforce checkout; do not change existing TOSBOT/Mechanic Hub/website service. No automatic deletion.
 Known limits: not load-tested; no retention/quota enforcement beyond free-space guard; no real account login, browser, API publishing, scheduling, chat media intake, or automatic orchestration; no full media sandbox or AI vision. Runtime staging only.
+
+
+## Versioned server QA
+See [START-HERE](START-HERE.md). The target acceptance record for application baseline and package snapshot is [here](acceptance/2026-12-12-v0.1.md). New deployment scripts require separate target validation; no production release implied.
