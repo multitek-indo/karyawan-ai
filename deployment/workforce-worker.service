@@ -1,0 +1,29 @@
+[Unit]
+Description=Multitek Workforce single CPU worker
+After=network.target
+
+[Service]
+Type=simple
+User=multitek-workforce
+Group=multitek-workforce
+WorkingDirectory=/opt/multitek-workforce
+EnvironmentFile=/etc/multitek-workforce/workforce.env
+ExecStart=/opt/multitek-workforce/.venv/bin/python -m workforce.worker
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+StateDirectory=multitek-workforce
+ReadWritePaths=/var/lib/multitek-workforce
+MemoryHigh=1500M
+MemoryMax=2G
+CPUQuota=200%
+Nice=10
+IOWeight=25
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target
