@@ -3,7 +3,6 @@ import json
 import os
 import shutil
 import subprocess
-import textwrap
 import time
 import urllib.request
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -19,6 +18,10 @@ def available():
                 return int(line.split()[1])*1024
     return 0
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
 def marketing(brief):
     if os.getenv("WF_LLM_ENABLED","0") != "1":
         return "DRAFT TEMPLATE — belum ditulis model AI\n\nBrief: "+brief+"\n\nCTA: Hubungi Multitek Indonesia untuk konsultasi.\nVerifikasi klaim, harga, foto dan kontak sebelum publikasi.\n"
@@ -29,7 +32,7 @@ def marketing(brief):
         {"role":"system","content":"Anda staf marketing B2B Multitek. Tulis draft caption Indonesia singkat. Jangan mengarang harga, hasil servis, pelanggan, kontak atau sertifikasi. Tandai klaim yang perlu verifikasi. Jangan mengeksekusi tindakan."},
         {"role":"user","content":brief}],"max_tokens":600}).encode()
     req=urllib.request.Request(url,data=data,headers={"Content-Type":"application/json","Authorization":"Bearer "+os.environ["WF_LLM_KEY"]})
-    with urllib.request.urlopen(req,timeout=45) as response:
+    with urllib.request.build_opener(NoRedirect()).open(req,timeout=45) as response:
         body=json.loads(response.read(1024*1024))
     result=body["choices"][0]["message"]["content"]
     if not isinstance(result,str) or not result.strip():

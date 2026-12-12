@@ -13,7 +13,7 @@ Fondasi karyawan AI untuk Multitek Indonesia. TOSBOT adalah AI General Manager; 
 Ubuntu/Python >=3.11; install FFmpeg dan font DejaVu dari paket OS yang sudah ditinjau. Jangan gunakan user root untuk runtime.
 
     python3 -m venv .venv
-    .venv/bin/pip install -r requirements.txt
+    .venv/bin/pip install -r requirements-dev.txt
     .venv/bin/python -m unittest discover -s tests -v
     umask 077
     export WF_DATA="$HOME/.local/share/multitek-workforce"
