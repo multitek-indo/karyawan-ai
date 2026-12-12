@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2 partial live Telegram acceptance
+- Existing help, Workforce help/jobs, Marketing queue/status/result and photo poster submission confirmed by operator. Media render/delivery and campaign still pending; no production changes.
+
+
 ## v0.2 Telegram systemd/HTTP acceptance
 - Operator activation at 3693d7f PASS: exact source validation, backup, controlled TosBot restart, manager HTTP authentication and owner separation, effective environment, existing services active. GitHub CI success.
 - Live Telegram smoke pending; rollback not exercised. Documentation only, no runtime changes.

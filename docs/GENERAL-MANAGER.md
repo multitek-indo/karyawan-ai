@@ -51,3 +51,6 @@ Permanent pilot 2d35ce3 passed target regression 39/39 and real HTTP campaign, b
 
 ## Adapter activation accepted
 TosBot activation at 3693d7f passed systemd/HTTP checks, with all existing services active. See [evidence](acceptance/2026-12-13-v0.2-telegram-activation-pass.md). Live Telegram command and media acceptance remains pending.
+
+## Live Telegram partial acceptance
+Text commands and Marketing result passed; single-photo poster submission confirmed. [Evidence](acceptance/2026-12-13-v0.2-telegram-partial.md). Media result delivery, live campaign and revision acceptance remain open. Development may continue on separate v0.3 candidate branch; do not upgrade this pilot without finishing gates.

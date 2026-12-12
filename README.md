@@ -1,16 +1,16 @@
 # Multitek AI Workforce v0.2.0-alpha
 
-Fondasi karyawan AI untuk Multitek Indonesia. TOSBOT adalah AI General Manager; manusia tetap owner. Tidak mengubah tiga repo produksi. Ini kandidat staging, bukan release produksi.
+Fondasi karyawan AI untuk Multitek Indonesia. TOSBOT adalah AI General Manager; manusia tetap owner. Tidak mengubah tiga repo produksi. Pilot internal berjalan; bukan release produksi umum.
 
 ## General Manager v0.2 candidate
-Atomic campaign delegation, duplicate upload protection, explicit owner-only Telegram commands, revision and result retrieval, candidate TosBot overlay generator. See [General Manager runbook](docs/GENERAL-MANAGER.md). Adapter is not installed in live TosBot. Core baseline e74f20c passed target 25/25 and real HTTP smoke; [acceptance evidence](docs/acceptance/2026-12-12-v0.2-pass.md). Live TosBot integration remains pending.
+Atomic campaign delegation, duplicate upload protection, explicit owner-only Telegram commands, revision and result retrieval, candidate TosBot overlay generator. See [General Manager runbook](docs/GENERAL-MANAGER.md). Adapter terpasang pada pilot TOSBOT; API dan worker aktif. Core baseline e74f20c passed target 25/25 and real HTTP smoke; [acceptance evidence](docs/acceptance/2026-12-12-v0.2-pass.md). Live Telegram text and photo submission passed; media delivery and campaign acceptance remain pending. See [latest evidence](docs/acceptance/2026-12-13-v0.2-telegram-partial.md).
 
 ## Implementasi
 - SQLite WAL: antrean durable, idempotency key, audit, claim transaksional, review dan persetujuan owner.
 - FastAPI loopback: dua token berbeda (TosBot submit/read; owner juga approve/reject), upload aset maksimal 50 MiB, download hasil terautentikasi.
 - Worker tunggal: marketing draft via OpenAI-compatible gateway opsional (template jika tidak dikonfigurasi), poster 1080x1350 dari foto (Pillow), video portrait 720x1280 15 detik dari foto atau klip (FFmpeg), review manusia. Video awal tanpa audio; tidak mengklaim auto subtitle atau generative AI.
-- Browser workstation, official publishing API, Telegram attachment integration, campaign scheduling, multi-agent LLM planning: spesifikasi tahap berikutnya, bukan fitur aktif. Tidak ada auto-post dan tidak ada login otomatis.
-- Unit systemd contoh dengan limit; tidak menjalankan installer pada server produksi.
+- Browser workstation, official publishing API, multi-attachment intake, campaign scheduling, multi-agent LLM planning: spesifikasi tahap berikutnya, bukan fitur aktif. Tidak ada auto-post dan tidak ada login otomatis.
+- Pilot systemd terpasang dengan resource limit; deployment berikutnya memerlukan review dan rollback.
 
 ## Master repository & server acceptance
 

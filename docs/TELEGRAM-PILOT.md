@@ -14,3 +14,6 @@ If unexpected routing, errors or production impact: rollback and return sanitize
 
 ## Systemd / HTTP activation accepted
 See [operator evidence](acceptance/2026-12-13-v0.2-telegram-activation-pass.md). Activation succeeded at 3693d7f; do not repeat it. The next step is the existing private-owner Telegram smoke. Do not print credentials. Keep the original root-owned activation checkout and local backup for rollback.
+
+## Partial live acceptance
+Text and Marketing result PASS; single-photo poster submission PASS. [Evidence](acceptance/2026-12-13-v0.2-telegram-partial.md). Continue result and campaign tests; no reactivation needed.
