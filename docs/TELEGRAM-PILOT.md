@@ -11,3 +11,6 @@ Live owner smoke (private existing Telegram chat; synthetic media only):
 5. Send a non-sensitive synthetic photo with caption /ai campaign Uji internal Multitek; verify three IDs and retrieve results individually.
 6. Existing /help or known read-only command, verify normal response; no finance writes.
 If unexpected routing, errors or production impact: rollback and return sanitized symptom. Do not share token, raw logs or customer uploads. Live Telegram acceptance is separate; no public publishing or real customer uploads yet.
+
+## Systemd / HTTP activation accepted
+See [operator evidence](acceptance/2026-12-13-v0.2-telegram-activation-pass.md). Activation succeeded at 3693d7f; do not repeat it. The next step is the existing private-owner Telegram smoke. Do not print credentials. Keep the original root-owned activation checkout and local backup for rollback.

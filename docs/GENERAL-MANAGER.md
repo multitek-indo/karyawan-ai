@@ -48,3 +48,6 @@ See [operator acceptance record](acceptance/2026-12-13-v0.2-candidate-pass.md). 
 
 ## Permanent Workforce pilot accepted
 Permanent pilot 2d35ce3 passed target regression 39/39 and real HTTP campaign, both services active/enabled. See [evidence](acceptance/2026-12-13-v0.2-pilot-pass.md). Next [Telegram activation and guarded rollback](TELEGRAM-PILOT.md). Actual Telegram still pending.
+
+## Adapter activation accepted
+TosBot activation at 3693d7f passed systemd/HTTP checks, with all existing services active. See [evidence](acceptance/2026-12-13-v0.2-telegram-activation-pass.md). Live Telegram command and media acceptance remains pending.

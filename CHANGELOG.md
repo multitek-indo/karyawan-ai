@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2 Telegram systemd/HTTP acceptance
+- Operator activation at 3693d7f PASS: exact source validation, backup, controlled TosBot restart, manager HTTP authentication and owner separation, effective environment, existing services active. GitHub CI success.
+- Live Telegram smoke pending; rollback not exercised. Documentation only, no runtime changes.
+
+
 ## v0.2 Telegram pilot preparation
 - Permanent Workforce pilot 2d35ce3 passed target 39/39 and real HTTP campaign; both services active/enabled, original TosBot unchanged.
 - Add explicit SHA-bound TosBot activation/rollback script, private manager-only configuration, live service identity checks and manual Telegram smoke runbook. Requires controlled TosBot restart; target execution pending.
