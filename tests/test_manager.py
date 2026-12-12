@@ -130,3 +130,46 @@ class TelegramTest(unittest.TestCase):
     def test_patch_reject_and_gate(self):
         with self.assertRaises(ValueError):
             candidate("def process_update(update,tg,s):\n    if user_id != s.owner_id and chat.get('type') != 'private' and chat_id != s.owner_id:\n        return\n")
+
+    def test_patch_legacy_two_predicate_gate(self):
+        src="""def process_update(update,tg,s):
+    if user_id != s.owner_id or chat.get('type') != 'private':
+        return
+    if not text:
+        return
+"""
+        self.assertIn("workforce_route(update,tg,s)",candidate(src))
+
+    def test_patch_reject_intervening_guard(self):
+        src="""def process_update(update,tg,s):
+    if user_id != s.owner_id or chat.get('type') != 'private':
+        return
+    if blocked:
+        return
+    if not text:
+        return
+"""
+        with self.assertRaises(ValueError):
+            candidate(src)
+
+    def test_patch_reject_no_text_gate(self):
+        src="""def process_update(update,tg,s):
+    if user_id != s.owner_id or chat.get('type') != 'private':
+        return
+    do_other_work()
+"""
+        with self.assertRaises(ValueError):
+            candidate(src)
+
+    def test_adapter_reject_wrong_chat_id(self):
+        update=self.update()
+        update["message"]["chat"]["id"]=999
+        self.assertFalse(route(update,self.tg,self.s,self.client))
+        self.client.submit.assert_not_called()
+
+    def test_adapter_reject_bot_or_sender_chat(self):
+        for field,value in (("sender_chat",{"id":123}),("from",{"id":123,"is_bot":True})):
+            update=self.update()
+            update["message"][field]=value
+            self.assertFalse(route(update,self.tg,self.s,self.client))
+        self.client.submit.assert_not_called()

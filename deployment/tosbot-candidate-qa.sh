@@ -63,7 +63,10 @@ for f in prepare_tosbot_patch.py __init__.py telegram_route.py tosbot_client.py;
     install -m 600 "$ROOT/integrations/$f" "$WORK/generator/$f"
 done
 install -m 600 "$ROOT/deployment/check_tosbot_candidate.py" "$WORK/check.py"
+install -m 600 "$ROOT/deployment/describe_tosbot_handler.py" "$WORK/describe.py"
 chown -R "$U:$U" "$WORK"
+echo "=== HANDLER STRUCTURE (NO SOURCE LITERALS) ==="
+runuser -u "$U" -- /usr/bin/python3 -I "$WORK/describe.py" "$WORK/original.py"
 echo "=== ISOLATED CANDIDATE QA ==="
 systemd-run --wait --pipe --collect \
     -p "User=$U" -p "WorkingDirectory=$WORK" \

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2 legacy handler compatibility
+- Use tosbot-agent upstream and history as reference; installed SHA differs from all 15 inspected default-branch bot.py revisions. Preserve installed source and existing authentication.
+- Require unique sender/private OR rejection immediately before text-only gate; independently enforce strict chat ID, owner, bot and sender_chat checks. Add five tests and bounded structural diagnostics. Target QA pending.
+
+
 ## v0.2 integration AST hotfix
 - Operator candidate QA stopped before generation because the exact source anchor did not match; installed source SHA matched, no runtime changes.
 - Replace literal matching with strict structural private-owner gate check and AST-diff verification; reject unsupported or ambiguous handlers. Add five negative regression cases. New regression gate 30 tests; target candidate verification pending.

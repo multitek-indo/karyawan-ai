@@ -17,8 +17,10 @@ def signature(node):
 def expression(text):
     return signature(ast.parse(text,mode="eval").body)
 
-# Require all three independent private-owner rejection predicates, joined
-# by OR. Additional rejection predicates are preserved, never rewritten.
+# Require sender and private-chat rejection predicates joined by OR.
+# Accept a legacy two-predicate gate ONLY directly before the text-only
+# rejection. The adapter independently requires the owner chat ID as well.
+# Preserve every original predicate; never rewrite or weaken upstream auth.
 REQUIRED=(
     {expression("user_id != s.owner_id"),expression("user.get('id') != s.owner_id")},
     {expression("chat.get('type') != 'private'")},
@@ -36,7 +38,13 @@ def is_owner_gate(node):
     if not isinstance(node.body[-1],ast.Return) or node.body[-1].value is not None:
         return False
     terms={signature(term) for term in or_terms(node.test)}
-    return all(bool(choices & terms) for choices in REQUIRED)
+    return all(bool(choices & terms) for choices in REQUIRED[:2])
+
+def is_text_gate(node):
+    return (isinstance(node,ast.If) and not node.orelse
+            and signature(node.test)==expression("not text")
+            and bool(node.body) and isinstance(node.body[-1],ast.Return)
+            and node.body[-1].value is None)
 
 def describe_structure(func):
     # Structural diagnostics only: do not print source, arbitrary literals,
@@ -64,6 +72,12 @@ def candidate(text):
         describe_structure(func)
         raise ValueError("Expected exactly one top-level private-owner rejection gate; no changes")
     gate=gates[0]
+    gate_index=func.body.index(gate)
+    if gate_index+1>=len(func.body) or not is_text_gate(func.body[gate_index+1]):
+        describe_structure(func)
+        raise ValueError("Private-owner gate not immediately followed by text-only rejection; no changes")
+    terms={signature(term) for term in or_terms(gate.test)}
+    third=bool(REQUIRED[2] & terms)
     lines=text.splitlines(keepends=True)
     # Preserve the original text verbatim; do not regenerate upstream code.
     if gate.col_offset!=4 or not lines[gate.end_lineno-1].endswith("\n"):
@@ -80,7 +94,7 @@ def candidate(text):
     del updated.body[index:index+2]
     if signature(patched)!=signature(tree):
         raise ValueError("Unexpected source change; no changes")
-    print(f"PRIVATE OWNER AST GATE: PASS (lines {gate.lineno}-{gate.end_lineno})",flush=True)
+    print(f"PRIVATE OWNER AST GATE: PASS (lines {gate.lineno}-{gate.end_lineno}; upstream_chat_id_predicate={third}; adapter_requires_chat_id=True)",flush=True)
     return out
 
 def main():

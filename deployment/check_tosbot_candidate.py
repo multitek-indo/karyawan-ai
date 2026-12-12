@@ -57,6 +57,21 @@ def main(original,dest):
         if text is not None:msg["text"]=text
         if caption is not None:msg["caption"]=caption
         return {"update_id":42,"message":msg}
+    # Exercise the independent adapter gate regardless of the upstream gate.
+    with patch.dict(os.environ,{"WF_TOSBOT_ENABLED":"1"},clear=True):
+        for invalid in ("sender","chat","group","bot","sender_chat"):
+            u=update("/ai marketing Test")
+            m=u["message"]
+            if invalid=="sender": m["from"]["id"]=999
+            elif invalid=="chat": m["chat"]["id"]=999
+            elif invalid=="group": m["chat"]["type"]="group"
+            elif invalid=="bot": m["from"]["is_bot"]=True
+            else: m["sender_chat"]={"id":123}
+            client=Mock()
+            assert adapter.route(u,tg,owner,client) is False
+            client.submit.assert_not_called()
+        tg.say.assert_not_called()
+    print("INDEPENDENT ADAPTER OWNER / CHAT ID / BOT GATE: PASS",flush=True)
     with patch.dict(os.environ,{"WF_TOSBOT_ENABLED":"0"},clear=True):
         after(update("/ai help"),tg,engine,owner)
         engine.handle.assert_called_once_with("/ai help")
