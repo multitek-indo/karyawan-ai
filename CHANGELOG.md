@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3A Creative Studio candidate
+- Offline brand layouts, full-photo containment, adaptive typography, photo-video branded still; explicit style presets and latest job lookup. Nine additional tests, alternative-port isolated smoke. No runtime deployment, no LLM activation or schema migration.
+
+
 ## v0.2 partial live Telegram acceptance
 - Existing help, Workforce help/jobs, Marketing queue/status/result and photo poster submission confirmed by operator. Media render/delivery and campaign still pending; no production changes.
 

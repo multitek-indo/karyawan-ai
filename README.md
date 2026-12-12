@@ -1,9 +1,12 @@
-# Multitek AI Workforce v0.2.0-alpha
+# Multitek AI Workforce v0.3A candidate
 
 Fondasi karyawan AI untuk Multitek Indonesia. TOSBOT adalah AI General Manager; manusia tetap owner. Tidak mengubah tiga repo produksi. Pilot internal berjalan; bukan release produksi umum.
 
 ## General Manager v0.2 candidate
 Atomic campaign delegation, duplicate upload protection, explicit owner-only Telegram commands, revision and result retrieval, candidate TosBot overlay generator. See [General Manager runbook](docs/GENERAL-MANAGER.md). Adapter terpasang pada pilot TOSBOT; API dan worker aktif. Core baseline e74f20c passed target 25/25 and real HTTP smoke; [acceptance evidence](docs/acceptance/2026-12-12-v0.2-pass.md). Live Telegram text and photo submission passed; media delivery and campaign acceptance remain pending. See [latest evidence](docs/acceptance/2026-12-13-v0.2-telegram-partial.md).
+
+## Creative Studio v0.3A candidate
+See [Creative Studio](docs/CREATIVE-STUDIO.md). Separate staging branch, not deployed.
 
 ## Implementasi
 - SQLite WAL: antrean durable, idempotency key, audit, claim transaksional, review dan persetujuan owner.
