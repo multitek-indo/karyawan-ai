@@ -1,0 +1,23 @@
+# v0.2.0-alpha — TOSBOT General Manager candidate
+
+TosBot's existing single polling loop remains authoritative. The adapter is opt-in (WF_TOSBOT_ENABLED=1) and recognizes only explicit /ai commands in the verified private owner chat. Group and existing finance/service commands are not intercepted. No second getUpdates poller, no owner approval token and no auto publication. Feature disabled by default.
+
+## Commands
+- /ai marketing <brief>: enqueue caption draft (template if model off).
+- One photo with caption /ai poster <headline>: enqueue single photo poster.
+- One photo or MP4 with caption /ai video <brief>: enqueue basic silent rendering.
+- One photo with caption /ai campaign <short headline>: atomically enqueue three jobs with common project key (marketing, poster, video). Same brief is reused; short text required for poster. Not an LLM planning engine.
+- /ai jobs: recent 10 jobs.
+- /ai status <full job ID>: check.
+- /ai result <full job ID>: download hash-verified result.
+- /ai revise <full job ID> <new brief>: submit new job using original asset, retain prior output.
+
+Media downloaded by existing Telegram client from validated official file path; max 20 MiB per input, one file, no album. Output document preserves original bytes. Uploads deduplicate by exact bytes + MIME; idempotency uses Telegram update ID. A manually resent message receives a new update ID, so check jobs first after ambiguous failures. No automatic completion notifications, scheduling, AI vision, multi-clip, or natural language routing yet. Owner approval remains separate local API.
+
+## Integration preparation
+Source reviewed: tosbot-agent main src/tosbot_ai/bot.py process_update has private owner gate immediately before text-only rejection. Candidate inserts adapter after owner gate and before rejection. Other upstream versions may differ. Do not patch live system in this release. From Workforce checkout as unprivileged user:
+    python -m integrations.prepare_tosbot_patch /path/to/staging/tosbot_ai/bot.py /path/to/new-candidate
+Inspect manifest, diff and full TosBot regression in isolated checkout with package overlay. Adapter uses only manager token. Runtime settings supplied separately, not in Git. Never set Telegram credentials in test or run two pollers on same token. Before live deployment: verify installed bot SHA, backup and rollback, isolate outbound file decoder, real target regression with mocked Telegram transport, then explicit owner-approved live smoke with a harmless sample. No production installation or restart has been performed.
+
+## API
+POST /campaigns {brief,key,asset} atomically creates three jobs. Existing /jobs endpoints unchanged. Exact upload dedup is transactional; interrupted upload can leave an orphan file, retention/quotas still pending. No automatic retry of failed jobs. Project key encoded in job idempotency keys; no dedicated project status table yet.

@@ -6,7 +6,9 @@ U=multitek-workforce-stage
 STAGE=/var/lib/multitek-workforce-staging
 SRC="$STAGE/source"
 URL=https://github.com/multitek-indo/karyawan-ai.git
-BRANCH=feature/workforce-v0.1
+BRANCH="${2:-feature/workforce-v0.2}"
+[[ "$BRANCH" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]]
+git check-ref-format --branch "$BRANCH" >/dev/null
 REV="${1:?usage: stage.sh EXPECTED_COMMIT}"
 [[ "$REV" =~ ^[a-f0-9]{40}$ ]]
 test "$(id -u)" = 0
@@ -33,7 +35,7 @@ if [[ -e "$SRC" ]]; then
     test -d "$SRC/.git" && test ! -L "$SRC"
     test "$(as_stage git -C "$SRC" remote get-url origin)" = "$URL"
     test -z "$(as_stage git -C "$SRC" status --porcelain)"
-    as_stage git -C "$SRC" fetch origin "$BRANCH"
+    as_stage git -C "$SRC" fetch origin "refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
 else
     as_stage git clone --branch "$BRANCH" "$URL" "$SRC"
 fi
@@ -50,7 +52,7 @@ as_stage "$VENV/bin/python" -m pip check
 systemd-run --wait --pipe --collect -p "User=$U" -p "WorkingDirectory=$SRC" -p CPUQuota=200% -p MemoryMax=2G -p Nice=10 -p PrivateTmp=yes -p NoNewPrivileges=yes -p PrivateNetwork=yes "$VENV/bin/python" -c '
 import unittest,sys
 result=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover("tests"))
-ok=result.wasSuccessful() and result.testsRun>=10 and not result.skipped
+ok=result.wasSuccessful() and result.testsRun>=24 and not result.skipped
 print("ACCEPTANCE:", "PASS" if ok else "FAIL")
 sys.exit(not ok)
 '

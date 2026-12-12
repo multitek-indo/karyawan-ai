@@ -69,6 +69,24 @@ class Store:
             c.execute("INSERT INTO assets VALUES(?,?,?,?)",(aid,mime,digest,size))
             self.log(c,None,"api","asset:"+aid)
 
+    def register_upload(self, aid, mime, digest, size):
+        """Deduplicate exact bytes and MIME while holding the write lock.
+        Caller owns the new temporary file and removes it on reuse/failure."""
+        if not ID.fullmatch(aid) or mime not in EXTS or not 0 < size <= MAX_ASSET:
+            raise ValueError("invalid asset")
+        with self.connect() as c:
+            c.execute("BEGIN IMMEDIATE")
+            old=c.execute("SELECT * FROM assets WHERE sha=? AND mime=? AND size=? ORDER BY id LIMIT 1",
+                          (digest,mime,size)).fetchone()
+            if old:
+                p=self.root/"assets"/(old["id"]+EXTS[mime])
+                if not p.is_file() or hash_file(p)!=digest:
+                    raise Conflict("existing asset integrity failure")
+                return old["id"]
+            c.execute("INSERT INTO assets VALUES(?,?,?,?)",(aid,mime,digest,size))
+            self.log(c,None,"api","asset:"+aid)
+            return aid
+
     def submit(self,kind,brief,key,asset=None,actor="tosbot"):
         if kind not in KINDS or not isinstance(brief,str) or not 1 <= len(brief.strip()) <= 4000:
             raise ValueError("invalid kind or brief")
@@ -83,6 +101,9 @@ class Store:
                 raise ValueError("poster needs image")
         with self.connect() as c:
             c.execute("BEGIN IMMEDIATE")
+            return self._submit_tx(c,kind,brief,key,asset,actor)
+
+    def _submit_tx(self,c,kind,brief,key,asset,actor):
             old=c.execute("SELECT * FROM jobs WHERE idem=?",(key,)).fetchone()
             if old:
                 if (old["kind"],old["brief"],old["asset"]) != (kind,brief,asset):
@@ -94,6 +115,21 @@ class Store:
                       (jid,key,kind,KINDS[kind],brief,asset,now,now))
             self.log(c,jid,actor,"submit")
             return dict(c.execute("SELECT * FROM jobs WHERE id=?",(jid,)).fetchone())
+
+    def campaign(self,brief,key,asset,actor="tosbot"):
+        if not isinstance(brief,str) or not 1<=len(brief.strip())<=4000:
+            raise ValueError("invalid brief")
+        if not isinstance(key,str) or not 1<=len(key)<=100:
+            raise ValueError("invalid project key")
+        row=self.asset(asset)
+        if not row["mime"].startswith("image/"):
+            raise ValueError("campaign requires a photo")
+        with self.connect() as c:
+            c.execute("BEGIN IMMEDIATE")
+            jobs=[self._submit_tx(c,kind,brief,key+":"+kind,
+                                 None if kind=="marketing" else asset,actor)
+                  for kind in ("marketing","poster","video")]
+        return {"project_key":key,"jobs":jobs}
 
     def get(self,jid):
         if not ID.fullmatch(jid or ""):

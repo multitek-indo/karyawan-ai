@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from .store import Conflict, EXTS, MAX_ASSET, get_store, hash_file
 
-app=FastAPI(title="Multitek AI Workforce",version="0.1.0-alpha",docs_url=None,redoc_url=None,openapi_url=None)
+app=FastAPI(title="Multitek AI Workforce",version="0.2.0-alpha",docs_url=None,redoc_url=None,openapi_url=None)
 
 def auth(authorization: str = Header(default="")):
     owner=os.getenv("WF_OWNER_TOKEN","")
@@ -44,6 +44,11 @@ class Job(BaseModel):
     key: str = Field(min_length=1,max_length=128)
     asset: str | None = None
 
+class Campaign(BaseModel):
+    brief: str = Field(min_length=1,max_length=4000)
+    key: str = Field(min_length=1,max_length=100)
+    asset: str
+
 class Review(BaseModel):
     decision: Literal["approved","rejected"]
     digest: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -75,7 +80,10 @@ async def upload(request:Request,actor=Depends(auth)):
                 f.write(chunk)
         if not size:
             raise HTTPException(400,"empty asset")
-        s.add_asset(aid,mime,h.hexdigest(),size)
+        registered=call(s.register_upload,aid,mime,h.hexdigest(),size)
+        if registered!=aid:
+            p.unlink(missing_ok=True)
+            aid=registered
     except BaseException:
         p.unlink(missing_ok=True)
         raise
@@ -84,6 +92,10 @@ async def upload(request:Request,actor=Depends(auth)):
 @app.post("/jobs")
 def submit(job:Job,actor=Depends(auth)):
     return call(get_store().submit,job.kind,job.brief,job.key,job.asset,actor)
+
+@app.post("/campaigns")
+def campaign(body:Campaign,actor=Depends(auth)):
+    return call(get_store().campaign,body.brief,body.key,body.asset,actor)
 
 @app.get("/jobs")
 def jobs(actor=Depends(auth)):
