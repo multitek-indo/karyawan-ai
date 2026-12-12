@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2 candidate checker correction
+- Target candidate generation and identity gate PASS; disabled route simulation failed, exact exception not exposed by old harness.
+- Mock upstream brain/briefing dependencies, compare original versus candidate existing routes, reject swallowed handler exceptions and emit bounded structural diagnostic. Add three end-to-end checker fixture tests (38 total). No live modifications.
+
+
 ## v0.2 legacy handler compatibility
 - Use tosbot-agent upstream and history as reference; installed SHA differs from all 15 inspected default-branch bot.py revisions. Preserve installed source and existing authentication.
 - Require unique sender/private OR rejection immediately before text-only gate; independently enforce strict chat ID, owner, bot and sender_chat checks. Add five tests and bounded structural diagnostics. Target QA pending.
