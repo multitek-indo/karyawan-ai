@@ -30,3 +30,6 @@ See [acceptance](acceptance/2026-12-13-v0.3a-pass.md). Do not repeat 48-test reg
 
 ## QC snapshot hotfix
 Operator QC export at dce267a failed during first query (SQLite unable to open database file) under ProtectSystem=strict. Likely WAL/SHM read-only directory interaction; exact filesystem cause unconfirmed. Keep source protection; require stopped original smoke units, copy database and existing WAL to private temporary storage, rebuild SHM only on copy, verify source metadata before/after and quick_check, remove copy automatically. CI includes independent WAL and non-WAL snapshot regressions and missing-database rejection. Application 48-test acceptance unchanged; QC export target rerun required only. No production changes.
+
+## QC artifact export target PASS
+See [QC acceptance](acceptance/2026-12-13-v0.3a-qc-export-pass.md). Existing artifacts verified and exported, no new jobs, six services active. No further server rerun needed for this gate. Visual review still requires inspection of preview and video. CI runner dependency bootstrap failed on unrelated Microsoft apt HTTP 403 before tests; restrict fallback installation to signed Ubuntu sources. No application runtime changes. v0.3B remains a separate development stage.

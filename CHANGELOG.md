@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.3A QC export target acceptance
+- WAL-aware private snapshot and artifact export passed at c5a173e. Human visual review pending.
+- CI runner failed before tests on Microsoft apt HTTP 403. Use preinstalled media tools when available; otherwise use signed Ubuntu sources only. No server changes or runtime code changes.
+
+
 ## v0.3A QC export snapshot correction
 - QC export failed on SQLite read under a read-only sandbox; preserve sandbox and read a private snapshot including existing WAL, with source stability and quick_check validation. Add three standalone snapshot tests in CI. Prior 48-test and HTTP acceptance unchanged; no runtime changes.
 
