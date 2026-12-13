@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.3A QC export target acceptance
+- WAL-aware private snapshot and artifact export passed at c5a173e. Human visual review pending.
+- CI runner failed before tests on Microsoft apt HTTP 403. Use preinstalled media tools when available; otherwise use signed Ubuntu sources only. No server changes or runtime code changes.
+
+
+## v0.3A QC export snapshot correction
+- QC export failed on SQLite read under a read-only sandbox; preserve sandbox and read a private snapshot including existing WAL, with source stability and quick_check validation. Add three standalone snapshot tests in CI. Prior 48-test and HTTP acceptance unchanged; no runtime changes.
+
+
+## v0.3A automated target acceptance
+- 48/48 tests and isolated HTTP campaign PASS at 23930a8, GitHub CI success. Six existing services active. Add private read-only synthetic artifact QC export; no runtime code changes or production upgrade. Human visual review pending.
+
+
+## v0.3A stream fixture correction
+- Target be21f26: 47/48 tests succeeded; download fixture failed on Mock.__enter__ before exercising transport. CI failed too. Use MagicMock for stream context manager, assert exit and cleanup, keep 48-test gate. No runtime changes; isolated HTTP smoke pending.
+
+
+## v0.3A Creative Studio candidate
+- Offline brand layouts, full-photo containment, adaptive typography, photo-video branded still; explicit style presets and latest job lookup. Nine additional tests, alternative-port isolated smoke. No runtime deployment, no LLM activation or schema migration.
+
+
 ## v0.2 partial live Telegram acceptance
 - Existing help, Workforce help/jobs, Marketing queue/status/result and photo poster submission confirmed by operator. Media render/delivery and campaign still pending; no production changes.
 

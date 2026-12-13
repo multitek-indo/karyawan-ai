@@ -22,10 +22,11 @@ HELP=(
     "Kirim satu foto/video dengan caption /ai video <brief>\n"
     "Kirim satu foto dengan caption /ai campaign <judul singkat>\n"
     "/ai jobs — 10 pekerjaan terakhir\n"
-    "/ai status <ID> — status pekerjaan\n"
-    "/ai result <ID> — unduh hasil\n"
+    "/ai status <ID atau latest> — status pekerjaan\n"
+    "/ai result <ID atau latest> — unduh hasil\n"
     "/ai revise <ID> <brief baru> — pekerjaan revisi\n"
     "Output masih draft. Approval owner memakai kanal terpisah. "
+    "Gaya poster/foto-video: [style:industrial], [style:light], [style:minimal] sebelum judul. "
     "Tidak ada publikasi otomatis. Album dan multi-klip belum didukung."
 )
 
@@ -137,6 +138,11 @@ def route(update,tg,s,client=None):
             jobs=client.jobs()[:10]
             tg.say(owner,"\n\n".join(describe(j) for j in jobs) or "Belum ada pekerjaan.")
         elif command in ("status","result"):
+            if brief.lower()=="latest":
+                jobs=client.jobs()
+                if not jobs:
+                    tg.say(owner,"Belum ada pekerjaan."); return True
+                brief=jobs[0]["id"]
             if not ID.fullmatch(brief):
                 raise ValueError("Gunakan ID pekerjaan lengkap.")
             if command=="status":

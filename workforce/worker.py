@@ -4,9 +4,11 @@ import os
 import shutil
 import subprocess
 import time
+import tempfile
 import urllib.request
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from .store import get_store, hash_file
+from .creative import parse_brief, render
 
 Image.MAX_IMAGE_PIXELS=24_000_000
 FONT="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
@@ -23,6 +25,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 def marketing(brief):
+    _,brief=parse_brief(brief)
     if os.getenv("WF_LLM_ENABLED","0") != "1":
         return "DRAFT TEMPLATE — belum ditulis model AI\n\nBrief: "+brief+"\n\nCTA: Hubungi Multitek Indonesia untuk konsultasi.\nVerifikasi klaim, harga, foto dan kontak sebelum publikasi.\n"
     url=os.environ["WF_LLM_URL"]
@@ -40,38 +43,17 @@ def marketing(brief):
     return "DRAFT AI — wajib review\n\n"+result[:12000]
 
 def poster(src,brief,out):
-    with Image.open(src) as raw:
-        if raw.width*raw.height>Image.MAX_IMAGE_PIXELS:
-            raise ValueError("image too large")
-        photo=ImageOps.fit(ImageOps.exif_transpose(raw).convert("RGB"),(1000,830))
-    canvas=Image.new("RGB",(1080,1350),"#101e30")
-    canvas.paste(photo,(40,150))
-    d=ImageDraw.Draw(canvas)
-    title=ImageFont.truetype(FONT,52)
-    body=ImageFont.truetype(FONT,37)
-    d.text((40,42),"MULTITEK INDONESIA",font=title,fill="white")
-    # Wrap by actual pixel width, reject briefs that do not fit instead of silently cutting.
-    lines=[]
-    for paragraph in brief.splitlines():
-        line=""
-        for word in paragraph.split():
-            if d.textlength(word,font=body)>1000:
-                raise ValueError("poster word too long")
-            candidate=(line+" "+word).strip()
-            if d.textlength(candidate,font=body)>1000:
-                lines.append(line); line=word
-            else:
-                line=candidate
-        if line:
-            lines.append(line)
-    if len(lines)>5:
-        raise ValueError("poster text too long; use short headline")
-    for i,line in enumerate(lines):
-        d.text((40,1010+i*48),line,font=body,fill="white")
-    d.text((40,1280),"multitekindo.com",font=body,fill="#8fd3e4")
-    canvas.save(out,"PNG")
+    render(src,brief,out)
 
-def video(src, mime, out):
+def video(src, mime, out, brief=None):
+    # A branded still is prepared only for photo inputs. MP4 retains the original clip path.
+    if mime.startswith("image/") and brief is not None:
+        with tempfile.TemporaryDirectory(prefix="wf-creative-") as temp:
+            frame=os.path.join(temp,"frame.png")
+            render(src,brief,frame,vertical=True)
+            return video(frame,"image/png",out)
+    if brief is not None:
+        parse_brief(brief)
     cmd=["ffmpeg","-nostdin","-hide_banner","-loglevel","error","-y","-filter_threads","2","-threads","2"]
     if mime.startswith("image/"):
         with Image.open(src) as im:
@@ -103,7 +85,7 @@ def process(s,j):
             if j["kind"]=="poster":
                 poster(src,j["brief"],out)
             else:
-                video(src,a["mime"],out)
+                video(src,a["mime"],out,j["brief"])
         s.finish(jid,output=out)
     except Exception as e:
         out.unlink(missing_ok=True)

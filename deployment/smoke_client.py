@@ -9,7 +9,9 @@ import urllib.error
 from pathlib import Path
 
 def main():
-    envfile, data, user = sys.argv[1:]
+    envfile, data, user = sys.argv[1:4]
+    port=int(sys.argv[4]) if len(sys.argv)>4 else 8876
+    assert port in (8876,8877)
     data = Path(data)
     env = dict(line.split("=",1) for line in Path(envfile).read_text().splitlines())
     owner,manager=env["WF_OWNER_TOKEN"],env["WF_TOSBOT_TOKEN"]
@@ -26,7 +28,7 @@ def main():
             mime="application/json"
         if mime:
             headers["Content-Type"]=mime
-        req=urllib.request.Request("http://127.0.0.1:8876"+path,data=body,headers=headers)
+        req=urllib.request.Request(f"http://127.0.0.1:{port}"+path,data=body,headers=headers)
         with opener.open(req,timeout=15) as r:
             content=r.read(64*1024*1024+1)
             assert len(content)<=64*1024*1024
@@ -52,7 +54,7 @@ def main():
     again=request("/assets",manager,(data/"sample.png").read_bytes(),"image/png")
     assert again["id"]==asset["id"]
     print("ASSET DEDUP: PASS",flush=True)
-    payload={"brief":"Servis PCB industri","key":"smoke-campaign","asset":asset["id"]}
+    payload={"brief":"[style:light] Servis PCB industri" if port==8877 else "Servis PCB industri","key":"smoke-campaign","asset":asset["id"]}
     campaign=request("/campaigns",manager,payload)
     jobs=campaign["jobs"]
     assert len(jobs)==3 and {j["kind"] for j in jobs}=={"marketing","poster","video"}
