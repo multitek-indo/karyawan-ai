@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3A automated target acceptance
+- 48/48 tests and isolated HTTP campaign PASS at 23930a8, GitHub CI success. Six existing services active. Add private read-only synthetic artifact QC export; no runtime code changes or production upgrade. Human visual review pending.
+
+
 ## v0.3A stream fixture correction
 - Target be21f26: 47/48 tests succeeded; download fixture failed on Mock.__enter__ before exercising transport. CI failed too. Use MagicMock for stream context manager, assert exit and cleanup, keep 48-test gate. No runtime changes; isolated HTTP smoke pending.
 
