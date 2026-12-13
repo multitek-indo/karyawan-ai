@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3A stream fixture correction
+- Target be21f26: 47/48 tests succeeded; download fixture failed on Mock.__enter__ before exercising transport. CI failed too. Use MagicMock for stream context manager, assert exit and cleanup, keep 48-test gate. No runtime changes; isolated HTTP smoke pending.
+
+
 ## v0.3A Creative Studio candidate
 - Offline brand layouts, full-photo containment, adaptive typography, photo-video branded still; explicit style presets and latest job lookup. Nine additional tests, alternative-port isolated smoke. No runtime deployment, no LLM activation or schema migration.
 

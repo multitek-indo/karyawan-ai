@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock,patch
+from unittest.mock import MagicMock,Mock,patch
 from PIL import Image
 from workforce.creative import parse_brief,render,STYLES
 from workforce.worker import marketing,video
@@ -68,16 +68,27 @@ class TransportTest(unittest.TestCase):
     def test_real_upload_adapter_stream_mock(self):
         tg=Mock();tg.api="https://api.telegram.org/bot123:fake_token/"
         tg.call.return_value={"file_path":"photos/file_1.jpg"}
-        response=tg.client.stream.return_value.__enter__.return_value
+        stream=MagicMock()
+        tg.client.stream.return_value=stream
+        response=stream.__enter__.return_value
         response.iter_bytes.return_value=[b"one",b"two"]
         client=Mock()
+        uploaded=[]
         def upload(path,mime):
+            uploaded.append(path)
             self.assertEqual(path.read_bytes(),b"onetwo")
             self.assertEqual(mime,"image/jpeg")
             return {"id":"a"*32}
         client.upload.side_effect=upload
         self.assertEqual(upload_media(tg,client,{"photo":[{"file_id":"f","file_size":6}]},"poster"),"a"*32)
         tg.client.stream.assert_called_once_with("GET","https://api.telegram.org/file/bot123:fake_token/photos/file_1.jpg",follow_redirects=False,timeout=30)
+        stream.__enter__.assert_called_once_with()
+        stream.__exit__.assert_called_once_with(None,None,None)
+        response.raise_for_status.assert_called_once_with()
+        response.iter_bytes.assert_called_once_with(chunk_size=65536)
+        client.upload.assert_called_once()
+        self.assertEqual(len(uploaded),1)
+        self.assertFalse(uploaded[0].exists(), "temporary media must be cleaned up")
 
     def test_document_delivery_preserves_bytes(self):
         for kind,mime,suffix in (("poster","image/png","png"),("video","video/mp4","mp4")):

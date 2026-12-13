@@ -21,3 +21,6 @@ Send one photo caption /ai poster [style:light] Servis PCB Mesin Jahit Industri.
 
 ## Next gates
 Live v0.2 PNG/MP4 delivery, campaign and revision acceptance. Creative v0.3A target regression, alternate-port HTTP smoke and visual QC. Then controlled upgrade/rollback; v0.3B structured LLM planning with separate opt-in gateway and no media egress by default; later multi-clip timelines, subtitle, voice, notifications and safe publishing. LLM is off in this candidate, no claims of full AI creativity or automated social posting.
+
+## Target QA hotfix
+Operator run at be21f26 executed 48 tests, 47 successful and one error (7.116s, peak 185.9M, no swap). All six creative tests and document delivery/latest status mocks passed. Stream fixture failed before upload_media ran because ordinary Mock has no __enter__. GitHub CI for be21f26 also failed. Replace only the stream fixture with MagicMock, assert entry/exit, chunk iteration, upload and temporary-file cleanup. Runtime source unchanged. Keep gate at 48 tests. Alternate-port smoke did not run; rerun after CI success. No live deployment.
