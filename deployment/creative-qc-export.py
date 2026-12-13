@@ -5,17 +5,55 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import tempfile
+from contextlib import closing
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+def snapshot_rows(data):
+    """Read the stopped smoke database without requiring writes to its source directory."""
+    source=data/"workforce.sqlite"
+    names=("workforce.sqlite","workforce.sqlite-wal","workforce.sqlite-shm")
+    def inventory():
+        result={}
+        for name in names:
+            p=data/name
+            if p.is_symlink():
+                raise ValueError("unexpected symlink in staging database")
+            if p.exists():
+                if not p.is_file():
+                    raise ValueError("unexpected database file type")
+                st=p.stat()
+                result[name]=(st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns)
+        if source.name not in result:
+            raise FileNotFoundError("staging database missing")
+        return result
+    before=inventory()
+    with tempfile.TemporaryDirectory(prefix="creative-qc-db-") as tmp:
+        target=Path(tmp)/source.name
+        # The stopped smoke run has no writers. Preserve WAL if present;
+        # SQLite rebuilds its shared-memory index inside the private copy.
+        for name in (source.name,source.name+"-wal"):
+            if name in before:
+                shutil.copyfile(data/name,Path(tmp)/name)
+        if inventory()!=before:
+            raise RuntimeError("staging database changed during snapshot")
+        with closing(sqlite3.connect(target.as_uri()+"?mode=rw",uri=True)) as db:
+            db.row_factory=sqlite3.Row
+            db.execute("PRAGMA query_only=ON")
+            if db.execute("PRAGMA quick_check").fetchone()[0]!="ok":
+                raise RuntimeError("staging snapshot integrity check failed")
+            assert db.execute("SELECT count(*) FROM jobs").fetchone()[0]==3
+            rows=db.execute("SELECT * FROM jobs WHERE idem IN ('smoke-campaign:marketing','smoke-campaign:poster','smoke-campaign:video')").fetchall()
+        if inventory()!=before:
+            raise RuntimeError("staging database changed during read")
+    print("PRIVATE SQLITE SNAPSHOT / QUICK CHECK: PASS",flush=True)
+    return rows
 
 def main():
     data,out=map(Path,sys.argv[1:])
     assert data.is_dir() and out.is_dir() and not any(out.iterdir())
-    with sqlite3.connect((data/"workforce.sqlite").as_uri()+"?mode=ro",uri=True) as db:
-        db.row_factory=sqlite3.Row
-        db.execute("PRAGMA query_only=ON")
-        assert db.execute("SELECT count(*) FROM jobs").fetchone()[0]==3
-        rows=db.execute("SELECT * FROM jobs WHERE idem IN ('smoke-campaign:marketing','smoke-campaign:poster','smoke-campaign:video')").fetchall()
+    rows=snapshot_rows(data)
     assert len(rows)==3 and {r["kind"] for r in rows}=={"marketing","poster","video"}
     report={}
     for row in rows:

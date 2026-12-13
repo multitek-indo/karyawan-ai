@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3A QC export snapshot correction
+- QC export failed on SQLite read under a read-only sandbox; preserve sandbox and read a private snapshot including existing WAL, with source stability and quick_check validation. Add three standalone snapshot tests in CI. Prior 48-test and HTTP acceptance unchanged; no runtime changes.
+
+
 ## v0.3A automated target acceptance
 - 48/48 tests and isolated HTTP campaign PASS at 23930a8, GitHub CI success. Six existing services active. Add private read-only synthetic artifact QC export; no runtime code changes or production upgrade. Human visual review pending.
 

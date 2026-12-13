@@ -19,6 +19,7 @@ jobs:
       - run: python -m compileall -q workforce integrations deployment
       - run: for f in deployment/*.sh; do bash -n "$f" || exit; done
       - run: python -m unittest discover -s tests -v
+      - run: python deployment/test_creative_qc_snapshot.py -v
       - name: Checkout pinned public TosBot upstream for compatibility test
         uses: actions/checkout@v4
         with:

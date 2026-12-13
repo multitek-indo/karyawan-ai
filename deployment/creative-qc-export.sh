@@ -15,6 +15,12 @@ PY="$STAGE/venv-$REV/bin/python"
 test "$(realpath "$DATA")" = "$DATA"
 test -d "$DATA" && test "$(stat -c %U "$DATA")" = "$U"
 test -x "$PY"
+# Only the stopped, accepted synthetic run is eligible for snapshot export.
+for unit in multitek-workforce-api-smoke-263738.service multitek-workforce-worker-smoke-263738.service; do
+    state=$(systemctl show "$unit" -p ActiveState --value)
+    [[ "$state" = inactive ]] || { echo "ABORT: smoke unit state=$state"; exit 1; }
+done
+test -f "$DATA/workforce.sqlite" && test ! -L "$DATA/workforce.sqlite"
 services=(tosbot-ai.service tosbot-dashboard.service multitek-mechanic-hub.service multitek-mechanic-admin.service multitek-workforce-api.service multitek-workforce-worker.service)
 for svc in "${services[@]}"; do systemctl is-active "$svc"; done
 OUT=$(mktemp -d "$STAGE/creative-qc.XXXXXX")
